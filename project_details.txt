@@ -1,0 +1,245 @@
+## Project Title
+
+**Vision-Language–Driven Detection of Misplaced Retail Shelf Items Using Grounded Open-Vocabulary Detection**
+
+---
+
+## 1. Objective
+
+The goal of this project is to design a vision-language inspection system capable of identifying **incorrectly placed products on retail shelves** and returning their corresponding **bounding boxes**.
+Unlike traditional supervised detectors, the system relies on **text-defined layout rules (planograms)** rather than retraining for every new shelf configuration.
+
+The system must:
+
+* Accept a shelf image as input.
+* Accept a **text-based planogram** describing what products belong in each region.
+* Detect products using an open-vocabulary model.
+* Compare detected objects against the expected layout.
+* Output bounding boxes for items that violate the planogram.
+
+---
+
+## 2. Problem Definition
+
+Retail environments require strict adherence to layout specifications for branding, logistics, and compliance. Manual audits are slow and error-prone, while traditional computer vision solutions require retraining whenever layouts change.
+
+This project reframes the task as a **rule-conditioned visual grounding problem**:
+
+> Instead of asking *“What objects are present?”*,
+> we ask *“Do the detected objects satisfy the provided spatial rules?”*
+
+---
+
+## 3. Key Idea
+
+We leverage a pretrained **open-vocabulary grounded detection model** that can localize objects based on natural language descriptions.
+
+This allows the system to:
+
+* Generalize to unseen products.
+* Distinguish visually similar packaging (e.g., bottle vs can).
+* Adapt instantly to new shelf layouts without retraining.
+
+The planogram becomes a **runtime constraint**, not a training signal.
+
+---
+
+## 4. Input Specification
+
+### 4.1 Image Input
+
+A high-resolution RGB image captured from a front-facing shelf camera.
+
+### 4.2 Text-Based Planogram Input
+
+A structured textual description defining allowed product categories per region.
+
+Example:
+
+```
+Shelf Layout Rules:
+Row 1: Coca-Cola cans only.
+Row 2: Coca-Cola plastic bottles only.
+Row 3: Water bottles only.
+Flag any product that violates these assignments.
+```
+
+This text acts as the system’s semantic reference for compliance evaluation.
+
+---
+
+## 5. System Architecture
+
+```
++----------------------+
+| Shelf Image          |
++----------+-----------+
+           |
+           v
++----------------------+
+| Grounded Detection   |  ← open-vocabulary localization
+| Model                |
++----------+-----------+
+           |
+           v
++----------------------+
+| Detected Objects     |
+| (bbox + label)       |
++----------+-----------+
+           |
+           v
++----------------------+
+| Planogram Parser     | ← converts text rules into
+|                      |    structured constraints
++----------+-----------+
+           |
+           v
++----------------------+
+| Compliance Engine    | ← spatial + semantic validation
++----------+-----------+
+           |
+           v
++----------------------+
+| Violations Output    |
+| (misplaced bbox list)|
++----------------------+
+```
+
+---
+
+## 6. Methodology
+
+### 6.1 Open-Vocabulary Object Grounding
+
+The model is queried using descriptive phrases corresponding to all relevant product types (e.g., *“Coca-Cola can”*, *“plastic soda bottle”*).
+It returns bounding boxes aligned with each phrase using vision-language similarity.
+
+### 6.2 Shelf Region Segmentation
+
+The shelf is divided into logical zones (rows or grids) using geometric partitioning based on the provided planogram.
+
+```
+image_height / number_of_rows → region boundaries
+```
+
+Each detected object is assigned to a region via centroid mapping.
+
+### 6.3 Rule-Based Compliance Evaluation
+
+For each region:
+
+```
+if detected_label ∉ allowed_labels(region):
+       mark as violation
+```
+
+This produces a list of misplaced items with spatial coordinates.
+
+---
+
+## 7. Planogram Representation
+
+The textual planogram is converted internally into a structured schema:
+
+```
+Region ID | Spatial Bounds | Allowed Classes
+--------------------------------------------
+Row_1     | y:0–240        | ["coca cola can"]
+Row_2     | y:240–480      | ["coca cola bottle"]
+Row_3     | y:480–720      | ["water bottle"]
+```
+
+This ensures deterministic validation independent of prompt phrasing.
+
+---
+
+## 8. Output Specification
+
+The system produces:
+
+### 8.1 Annotated Image
+
+Bounding boxes drawn around non-compliant products.
+
+### 8.2 Machine-Readable Report
+
+```
+[
+  {
+    "label": "coca cola bottle",
+    "expected_region": "Row_2",
+    "found_region": "Row_1",
+    "bbox": [x1, y1, x2, y2],
+    "status": "misplaced"
+  }
+]
+```
+
+---
+
+## 9. Sanity Checks and Validation Logic
+
+To ensure robustness, the implementation includes:
+
+### Input Validation
+
+* Reject empty or malformed planogram descriptions.
+* Ensure region definitions cover the full shelf.
+* Validate image readability and resolution.
+
+### Detection Filtering
+
+* Confidence thresholding to suppress weak predictions.
+* Non-maximum suppression to remove duplicate detections.
+
+### Semantic Normalization
+
+* Canonical label mapping (e.g., “coke”, “coca cola” → unified class).
+* Case-insensitive comparison.
+
+### Spatial Consistency Checks
+
+* Bounding boxes must fall inside defined shelf bounds.
+* Objects spanning multiple rows assigned by centroid rule.
+
+### Failure Handling
+
+* If no objects detected → return structured warning.
+* If planogram references unknown classes → log mismatch.
+
+---
+
+## 10. Clean Code Design Principles
+
+The project is organized into modular, testable components:
+
+```
+/core
+   detector.py        → model inference wrapper
+   planogram.py       → text parsing + schema generation
+   regions.py         → shelf geometry logic
+   compliance.py      → validation engine
+/utils
+   visualization.py   → bbox rendering
+   validation.py      → sanity checks
+main.py               → pipeline orchestration
+```
+
+Design priorities:
+
+* Stateless processing per image.
+* Clear separation between perception and reasoning.
+* Config-driven behavior (no hardcoded shelf rules).
+* Deterministic outputs for reproducibility.
+
+---
+
+## 11. Expected Outcome
+
+The final system demonstrates that **text-defined retail rules can be enforced visually without retraining**, enabling scalable and flexible compliance monitoring across varying shelf layouts.
+
+It bridges structured business logic with open-vocabulary visual understanding, allowing rapid adaptation to new environments through configuration rather than data annotation.
+
+---
+
+**End of Document**
