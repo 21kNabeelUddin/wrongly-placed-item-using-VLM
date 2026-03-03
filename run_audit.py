@@ -74,7 +74,7 @@ class StepDebugger:
     def save_step2_clustering(self, image_path: str, rows: list, prefix=""):
         img = Image.open(image_path).convert("RGB")
         draw = ImageDraw.Draw(img)
-        colors = ["red", "green", "blue", "yellow", "purple", "orange", "cyan", "magenta"]
+        colors = ["cyan", "magenta", "orange", "blue", "green", "red"]
         for i, row in enumerate(rows):
             color = colors[i % len(colors)]
             for d in row:
@@ -83,7 +83,7 @@ class StepDebugger:
         img.save(os.path.join(self.output_dir, f"{prefix}step2_clustering.jpg"))
 
 # --------------------------- Row clustering ---------------------------
-def cluster_rows(detections, eps: float = 40.0, min_samples: int = 1):
+def cluster_rows(detections, eps: float = 100.0, min_samples: int = 1):
     if not detections:
         return []
     centers_y = np.array([(d["bbox"][1] + d["bbox"][3]) / 2.0 for d in detections]).reshape(-1, 1)
@@ -113,7 +113,7 @@ class PlanogramAuditor:
         with open(planogram_path, "r") as f:
             self.full_planogram = json.load(f)
         
-        # Classification Bank (Expected + Potential Distractors)
+        # Classification Bank
         self.category_prompts = {
             "milk": ["a white carton of milk", "milk packaging", "rectangular dairy box"],
             "cereal box": ["a box of cereal", "breakfast cereal packaging", "Frosty Flakes cereal box"],
@@ -127,7 +127,6 @@ class PlanogramAuditor:
             "cheetos": ["a bag of cheetos", "crunchy cheetos snack bag", "orange flaming hot cheetos bag"],
             "pretzels": ["a bag of pretzels", "snyder's pretzel bag", "salted pretzel snack"],
             "popcorn": ["a bag of popcorn", "ready to eat popcorn bag"],
-            # Distractors often found in these images
             "shampoo": ["a bottle of shampoo", "hair care product bottle", "toiletries packaging"],
             "trash bags": ["a box of hefty trash bags", "garbage bags storage box", "orange blue trash bag box"],
             "chocolate box": ["a box of snickers", "candy bar display box", "chocolate sweets box"],
@@ -141,15 +140,13 @@ class PlanogramAuditor:
 
     def audit(self, image_path: str, detections_by_row, debug_dir="debug_crops"):
         img_filename = Path(image_path).name
-        # Use image-specific planogram or fallback
         image_planogram = self.full_planogram.get(img_filename, {})
         if not image_planogram:
-            print(f"Warning: No explicit planogram for {img_filename}. Looking for generic keys.")
-            # Fallback to checking if the keys match directly if needed (legacy support)
             image_planogram = self.full_planogram
 
         os.makedirs(debug_dir, exist_ok=True)
         image = Image.open(image_path).convert("RGB")
+        img_w, _ = image.size
         report = {"rows": [], "wrongly_placed_count": 0, "correct_count": 0}
         
         for row_idx, row in enumerate(detections_by_row, start=1):
@@ -161,15 +158,10 @@ class PlanogramAuditor:
                 bbox = det["bbox"]
                 crop = image.crop(bbox)
                 emb = self.embedder.embed_image(crop)
-                
-                # Compare against all known categories
                 scores = {cat: float(np.dot(emb, anchor)) for cat, anchor in self.category_anchors.items()}
                 top_cat = max(scores, key=scores.get)
                 top_score = scores[top_cat]
-                
-                # Check against planogram
                 is_correct = any(allowed_cat in top_cat or top_cat in allowed_cat for allowed_cat in allowed)
-                
                 status = "correct" if is_correct else "misplaced"
                 entry = {
                     "bbox_id": f"R{row_idx}_I{i}",
@@ -179,16 +171,64 @@ class PlanogramAuditor:
                     "expected": allowed,
                     "status": status
                 }
-                
-                # Save crop for visual debug
                 crop_filename = f"{img_filename}_{entry['bbox_id']}_{status}_{top_cat}.jpg"
                 crop.save(os.path.join(debug_dir, crop_filename))
-                
                 row_results.append(entry)
                 if status == "correct": report["correct_count"] += 1
                 else: report["wrongly_placed_count"] += 1
+            
+            # --- Better Gap Detection (Slot Splitting) ---
+            empty_spaces = []
+            if len(row) > 0:
+                widths = [d["bbox"][2] - d["bbox"][0] for d in row]
+                med_width = np.median(widths)
+                # Lower threshold for internal gaps to 30% of product width
+                threshold = med_width * 0.3 
                 
-            report["rows"].append({"row_id": row_idx, "items": row_results})
+                img_w, _ = image.size
+                
+                def add_gap_slots(x0, x1, y1, y2, gtype):
+                    dist = x1 - x0
+                    if dist <= threshold: return
+                    if dist < 25: return # Skip very tiny gaps (noise)
+                    
+                    num = max(1, int(round(dist / med_width)))
+                    sw = dist / num
+                    for s in range(num):
+                        s_x0 = x0 + (s * sw) + 3
+                        s_x1 = x0 + ((s + 1) * sw) - 3
+                        if s_x1 > s_x0:
+                            empty_spaces.append({
+                                "bbox": [s_x0, y1, s_x1, y2],
+                                "gap_width": round(sw, 2),
+                                "type": f"{gtype}_{s}"
+                            })
+
+                # 1. Check Left Edge
+                if row[0]["bbox"][0] < img_w * 0.4:
+                    add_gap_slots(0, row[0]["bbox"][0], row[0]["bbox"][1], row[0]["bbox"][3], "edge_left")
+                
+                # 2. Check Between Items (Internal)
+                # Group items by horizontal overlap to handle "stacked" items in one row
+                # We iterate and find gaps between the end of one set of items and start of next
+                sorted_row = sorted(row, key=lambda x: x["bbox"][0])
+                current_max_x = sorted_row[0]["bbox"][2]
+                
+                for i in range(1, len(sorted_row)):
+                    next_min_x = sorted_row[i]["bbox"][0]
+                    if next_min_x > current_max_x + threshold:
+                        add_gap_slots(current_max_x, next_min_x, sorted_row[i]["bbox"][1], sorted_row[i]["bbox"][3], "internal")
+                    current_max_x = max(current_max_x, sorted_row[i]["bbox"][2])
+                
+                # 3. Check Right Edge
+                if row[-1]["bbox"][2] > img_w * 0.6:
+                    add_gap_slots(current_max_x, img_w, sorted_row[-1]["bbox"][1], sorted_row[-1]["bbox"][3], "edge_right")
+            
+            report["rows"].append({
+                "row_id": row_idx, 
+                "items": row_results, 
+                "empty_spaces": empty_spaces
+            })
         return report
 
 def draw_final(image_path: str, report: dict, out_path: str):
@@ -199,44 +239,41 @@ def draw_final(image_path: str, report: dict, out_path: str):
 
     for row in report["rows"]:
         for item in row["items"]:
+            # Increased visibility for misplaced items
             color = "green" if item["status"] == "correct" else "red"
-            draw.rectangle(item["bbox"], outline=color, width=4)
+            thickness = 6 if item["status"] == "misplaced" else 4
+            draw.rectangle(item["bbox"], outline=color, width=thickness)
             if item["status"] == "misplaced":
                 label = f"VLM: {item['vlm_seen_as']}"
                 draw.text((item["bbox"][0], item["bbox"][1]-25), label, fill="red", font=font)
+        
+        for gap in row.get("empty_spaces", []):
+            bbox = gap["bbox"]
+            draw.rectangle(bbox, outline="yellow", width=4)
+            draw.text((bbox[0], bbox[1] + 5), "EMPTY", fill="yellow", font=font)
     img.save(out_path)
 
-def run_audit(img_file="input/testing.PNG", audit_dir="audit_results_v2"):
+def run_audit(img_file="input/empty_space.png", audit_dir="audit_results_v2"):
     os.makedirs(audit_dir, exist_ok=True)
     detector = ObjectDetector()
     auditor = PlanogramAuditor("planogram.json")
     debugger = StepDebugger(audit_dir)
-    
     img_path = Path(img_file)
     prefix = f"{img_path.stem}_"
     
-    print(f"\nStep 1: Detecting products in {img_file}...")
     detections = detector.detect(img_file)
     debugger.save_step1_detections(img_file, detections, prefix=prefix)
-    
-    print("Step 2: Clustering into rows...")
     rows = cluster_rows(detections)
     debugger.save_step2_clustering(img_file, rows, prefix=prefix)
-    
-    print("Step 3: VLM Semantic Audit...")
     report = auditor.audit(img_file, rows)
     
-    print("Step 4: Generating final report...")
     json_path = os.path.join(audit_dir, f"{img_path.stem}_report_v2.json")
     with open(json_path, "w") as f:
         json.dump(report, f, indent=2)
     
     annotated_path = os.path.join(audit_dir, f"{img_path.stem}_annotated_v2.jpg")
     draw_final(img_file, report, annotated_path)
-    
-    print(f"\n--- Audit Summary ({img_path.name}) ---\nCorrect: {report['correct_count']}\nAnomalies: {report['wrongly_placed_count']}")
-    print(f"Results saved to: {audit_dir}")
+    print(f"Audit Complete: Correct={report['correct_count']}, Anomalies={report['wrongly_placed_count']}")
 
 if __name__ == "__main__":
-    # Process testing.PNG
-    run_audit("input/testing.PNG")
+    run_audit("input/empty_space.png")

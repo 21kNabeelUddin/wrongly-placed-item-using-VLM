@@ -1,4 +1,23 @@
 {
+    "empty_space.png": {
+        "row_1": [
+            "soda bottle",
+            "soda can"
+        ],
+        "row_2": [
+            "cereal box",
+            "lays milk"
+        ],
+        "row_3": [
+            "lays chips"
+        ],
+        "row_4": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+        ]
+    },
     "testing.PNG": {
         "row_1": [
             "soda bottle",
