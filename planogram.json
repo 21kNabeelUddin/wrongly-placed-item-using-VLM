@@ -1,0 +1,63 @@
+{
+    "testing.PNG": {
+        "row_1": [
+            "soda bottle",
+            "soda can"
+        ],
+        "row_2": [
+            "soda bottle",
+            "soda can"
+        ],
+        "row_3": [
+            "cereal box",
+            "lays milk"
+        ],
+        "row_4": [
+            "lays chips"
+        ],
+        "row_5": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+        ]
+    },
+    "1.JPG": {
+        "row_1": [
+            "soda bottle",
+            "soda can"
+        ],
+        "row_2": [
+            "soda can"
+        ],
+        "row_3": [
+            "lays milk"
+        ],
+        "row_4": [
+            "lays chips"
+        ],
+        "row_5": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+        ]
+    },
+    "2.png": {
+        "row_1": [
+            "milk"
+        ],
+        "row_2": [
+            "cereal box"
+        ],
+        "row_3": [
+            "orange juice"
+        ],
+        "row_4": [
+            "canned soup"
+        ],
+        "row_5": [
+            "canned soup"
+        ]
+    }
+}

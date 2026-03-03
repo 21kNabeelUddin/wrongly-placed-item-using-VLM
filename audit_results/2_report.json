@@ -24,6 +24,28 @@
       "reason": "Low similarity to row centroid"
     },
     {
+      "bbox_id": "BBOX_R2_7",
+      "bbox": [
+        693.2909545898438,
+        125.20088195800781,
+        771.3019409179688,
+        362.117919921875
+      ],
+      "similarity": 0.776,
+      "reason": "Low similarity to row centroid"
+    },
+    {
+      "bbox_id": "BBOX_R3_4",
+      "bbox": [
+        120.51917266845703,
+        958.6614990234375,
+        271.0765380859375,
+        1152.0838623046875
+      ],
+      "similarity": 0.755,
+      "reason": "Low similarity to row centroid"
+    },
+    {
       "bbox_id": "BBOX_R5_6",
       "bbox": [
         315.69024658203125,
@@ -157,16 +179,6 @@
       "similarity": 0.984
     },
     {
-      "bbox_id": "BBOX_R2_7",
-      "bbox": [
-        693.2909545898438,
-        125.20088195800781,
-        771.3019409179688,
-        362.117919921875
-      ],
-      "similarity": 0.776
-    },
-    {
       "bbox_id": "BBOX_R2_8",
       "bbox": [
         905.71435546875,
@@ -215,16 +227,6 @@
         1153.154052734375
       ],
       "similarity": 0.975
-    },
-    {
-      "bbox_id": "BBOX_R3_4",
-      "bbox": [
-        120.51917266845703,
-        958.6614990234375,
-        271.0765380859375,
-        1152.0838623046875
-      ],
-      "similarity": 0.755
     },
     {
       "bbox_id": "BBOX_R3_5",
@@ -439,7 +441,7 @@
   ],
   "summary": {
     "rows_detected": 5,
-    "wrongly_placed_count": 3,
-    "correct_count": 40
+    "wrongly_placed_count": 5,
+    "correct_count": 38
   }
 }

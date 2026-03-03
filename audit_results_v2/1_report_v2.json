@@ -1,0 +1,1470 @@
+{
+  "rows": [
+    {
+      "row_id": 1,
+      "items": [
+        {
+          "bbox_id": "R1_I0",
+          "bbox": [
+            0.10018221288919449,
+            8.62695026397705,
+            25.547367095947266,
+            181.2947998046875
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.24,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R1_I1",
+          "bbox": [
+            31.507808685302734,
+            10.480484008789062,
+            84.39460754394531,
+            182.44805908203125
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.322,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I2",
+          "bbox": [
+            87.20189666748047,
+            6.87495756149292,
+            141.40451049804688,
+            182.31808471679688
+          ],
+          "vlm_seen_as": "soda bottle",
+          "vlm_confidence": 0.325,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I3",
+          "bbox": [
+            145.41018676757812,
+            8.454008102416992,
+            197.87928771972656,
+            182.42764282226562
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.328,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I4",
+          "bbox": [
+            200.89393615722656,
+            7.8876495361328125,
+            254.6809539794922,
+            182.2764434814453
+          ],
+          "vlm_seen_as": "soda bottle",
+          "vlm_confidence": 0.324,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I5",
+          "bbox": [
+            258.94024658203125,
+            8.118030548095703,
+            310.9051208496094,
+            181.53067016601562
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.322,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I6",
+          "bbox": [
+            313.2903747558594,
+            2.61287784576416,
+            364.3269348144531,
+            182.75286865234375
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.318,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I7",
+          "bbox": [
+            367.1515197753906,
+            7.2369065284729,
+            415.85284423828125,
+            181.98558044433594
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.304,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I8",
+          "bbox": [
+            419.2400817871094,
+            8.80334186553955,
+            471.1607971191406,
+            183.58071899414062
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.318,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I9",
+          "bbox": [
+            474.17523193359375,
+            9.11986255645752,
+            524.6434326171875,
+            183.51486206054688
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.301,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I10",
+          "bbox": [
+            527.444580078125,
+            10.368666648864746,
+            577.4744262695312,
+            184.15036010742188
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.333,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I11",
+          "bbox": [
+            580.5589599609375,
+            9.848965644836426,
+            630.5466918945312,
+            185.9169464111328
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.323,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I12",
+          "bbox": [
+            633.87353515625,
+            12.427820205688477,
+            686.3700561523438,
+            185.8723907470703
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.314,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I13",
+          "bbox": [
+            717.843994140625,
+            18.467628479003906,
+            761.74169921875,
+            101.44393157958984
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.308,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I14",
+          "bbox": [
+            765.0714111328125,
+            18.510698318481445,
+            810.1249389648438,
+            102.51483917236328
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.316,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I15",
+          "bbox": [
+            812.167236328125,
+            18.069580078125,
+            858.9609985351562,
+            102.70238494873047
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.291,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I16",
+          "bbox": [
+            861.2020263671875,
+            18.606605529785156,
+            906.10205078125,
+            103.36376953125
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.309,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I17",
+          "bbox": [
+            909.430908203125,
+            20.74056053161621,
+            951.6334228515625,
+            103.914306640625
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.31,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I18",
+          "bbox": [
+            954.546630859375,
+            21.5759334564209,
+            999.5299682617188,
+            103.38199615478516
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.296,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I19",
+          "bbox": [
+            1003.0980224609375,
+            19.919586181640625,
+            1047.5914306640625,
+            103.28299713134766
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.311,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I20",
+          "bbox": [
+            1052.0921630859375,
+            19.81467056274414,
+            1093.021240234375,
+            103.63350677490234
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.306,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I21",
+          "bbox": [
+            1096.39306640625,
+            19.564538955688477,
+            1140.3017578125,
+            104.21092224121094
+          ],
+          "vlm_seen_as": "soda bottle",
+          "vlm_confidence": 0.311,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I22",
+          "bbox": [
+            1143.640625,
+            20.227108001708984,
+            1188.0640869140625,
+            103.52505493164062
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.312,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I23",
+          "bbox": [
+            1191.396728515625,
+            20.697969436645508,
+            1235.7225341796875,
+            103.52547454833984
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.285,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I24",
+          "bbox": [
+            1238.5582275390625,
+            20.45520782470703,
+            1282.8719482421875,
+            102.50516510009766
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.293,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R1_I25",
+          "bbox": [
+            1284.958740234375,
+            20.7898006439209,
+            1308.0,
+            103.65911865234375
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.249,
+          "expected": [
+            "soda bottle",
+            "soda can"
+          ],
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "row_id": 2,
+      "items": [
+        {
+          "bbox_id": "R2_I0",
+          "bbox": [
+            715.732421875,
+            103.42232513427734,
+            759.01123046875,
+            186.44715881347656
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.314,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I1",
+          "bbox": [
+            761.8809204101562,
+            105.05134582519531,
+            807.1297607421875,
+            186.5693359375
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.318,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I2",
+          "bbox": [
+            810.1354370117188,
+            104.68727111816406,
+            856.5021362304688,
+            187.10238647460938
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.306,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I3",
+          "bbox": [
+            858.6984252929688,
+            105.6006851196289,
+            903.0623779296875,
+            187.57687377929688
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.327,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I4",
+          "bbox": [
+            906.6224975585938,
+            106.70468139648438,
+            950.39697265625,
+            187.13931274414062
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.311,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I5",
+          "bbox": [
+            954.382080078125,
+            106.38397216796875,
+            997.1466064453125,
+            186.8101348876953
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.307,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I6",
+          "bbox": [
+            1001.5191650390625,
+            105.47360229492188,
+            1043.3963623046875,
+            186.6462860107422
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.307,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I7",
+          "bbox": [
+            1047.0391845703125,
+            106.1607437133789,
+            1092.8819580078125,
+            187.01516723632812
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.304,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I8",
+          "bbox": [
+            1096.050048828125,
+            107.6956558227539,
+            1137.412841796875,
+            186.88104248046875
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.315,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I9",
+          "bbox": [
+            1141.830078125,
+            106.42029571533203,
+            1186.4373779296875,
+            187.84536743164062
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.31,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I10",
+          "bbox": [
+            1188.904541015625,
+            105.59087371826172,
+            1232.244140625,
+            188.89569091796875
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.32,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I11",
+          "bbox": [
+            1234.6856689453125,
+            105.9033203125,
+            1278.7330322265625,
+            189.06642150878906
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.326,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R2_I12",
+          "bbox": [
+            1281.5899658203125,
+            106.3084945678711,
+            1308.0,
+            188.8829345703125
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.253,
+          "expected": [
+            "soda can"
+          ],
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "row_id": 3,
+      "items": [
+        {
+          "bbox_id": "R3_I0",
+          "bbox": [
+            0.0,
+            224.56297302246094,
+            46.56722640991211,
+            396.80279541015625
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.302,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I1",
+          "bbox": [
+            50.01992416381836,
+            244.71347045898438,
+            115.51750183105469,
+            397.11773681640625
+          ],
+          "vlm_seen_as": "cereal box",
+          "vlm_confidence": 0.267,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I2",
+          "bbox": [
+            118.07266235351562,
+            245.2893524169922,
+            179.55702209472656,
+            397.5633544921875
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.246,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I3",
+          "bbox": [
+            181.81906127929688,
+            243.5887908935547,
+            245.4307861328125,
+            397.2452392578125
+          ],
+          "vlm_seen_as": "cereal box",
+          "vlm_confidence": 0.27,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I4",
+          "bbox": [
+            247.70350646972656,
+            240.10484313964844,
+            310.7548828125,
+            398.8022155761719
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.286,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I5",
+          "bbox": [
+            313.8520202636719,
+            235.2071533203125,
+            376.42266845703125,
+            398.6739501953125
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.291,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I6",
+          "bbox": [
+            378.9035339355469,
+            228.2480926513672,
+            442.3326110839844,
+            399.93939208984375
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.296,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I7",
+          "bbox": [
+            444.6163024902344,
+            228.44094848632812,
+            507.2734069824219,
+            401.1854553222656
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.302,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I8",
+          "bbox": [
+            509.6239013671875,
+            228.21279907226562,
+            571.626220703125,
+            400.8119201660156
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.302,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I9",
+          "bbox": [
+            573.731689453125,
+            228.5515899658203,
+            635.9571533203125,
+            401.0000305175781
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.267,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I10",
+          "bbox": [
+            638.0991821289062,
+            230.05357360839844,
+            699.1431884765625,
+            399.8475341796875
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.298,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I11",
+          "bbox": [
+            701.4837646484375,
+            236.97544860839844,
+            742.743408203125,
+            397.4232177734375
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.281,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I12",
+          "bbox": [
+            747.435302734375,
+            239.75,
+            815.51904296875,
+            399.6753845214844
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.274,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I13",
+          "bbox": [
+            818.9044189453125,
+            241.35037231445312,
+            884.618896484375,
+            401.3388671875
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.286,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I14",
+          "bbox": [
+            886.560302734375,
+            238.30099487304688,
+            951.4140625,
+            402.4970397949219
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.273,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I15",
+          "bbox": [
+            954.4033813476562,
+            242.41204833984375,
+            1019.1629638671875,
+            403.3647155761719
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.287,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I16",
+          "bbox": [
+            1021.6055908203125,
+            244.95169067382812,
+            1086.4375,
+            404.0131530761719
+          ],
+          "vlm_seen_as": "soda can",
+          "vlm_confidence": 0.253,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I17",
+          "bbox": [
+            1089.386962890625,
+            248.4974822998047,
+            1155.752197265625,
+            402.81201171875
+          ],
+          "vlm_seen_as": "lays milk",
+          "vlm_confidence": 0.29,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R3_I18",
+          "bbox": [
+            1159.5557861328125,
+            250.76275634765625,
+            1249.60693359375,
+            402.6319274902344
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.314,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R3_I19",
+          "bbox": [
+            1252.69580078125,
+            243.14889526367188,
+            1308.0,
+            401.8179626464844
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.315,
+          "expected": [
+            "lays milk"
+          ],
+          "status": "misplaced"
+        }
+      ]
+    },
+    {
+      "row_id": 4,
+      "items": [
+        {
+          "bbox_id": "R4_I0",
+          "bbox": [
+            0.0,
+            443.86688232421875,
+            18.03965187072754,
+            593.072021484375
+          ],
+          "vlm_seen_as": "soda bottle",
+          "vlm_confidence": 0.226,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R4_I1",
+          "bbox": [
+            20.353422164916992,
+            442.03240966796875,
+            104.56243896484375,
+            596.0693969726562
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.326,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I2",
+          "bbox": [
+            106.90731811523438,
+            443.7864685058594,
+            185.3343048095703,
+            597.9432373046875
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.333,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I3",
+          "bbox": [
+            188.46829223632812,
+            446.5853576660156,
+            267.9585266113281,
+            599.8655395507812
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.333,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I4",
+          "bbox": [
+            271.4963073730469,
+            445.17608642578125,
+            358.00390625,
+            601.3472900390625
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.346,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I5",
+          "bbox": [
+            361.2271728515625,
+            450.71942138671875,
+            436.97137451171875,
+            595.1841430664062
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.303,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I6",
+          "bbox": [
+            442.26788330078125,
+            450.3767395019531,
+            513.0234375,
+            592.3098754882812
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.291,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I7",
+          "bbox": [
+            518.188720703125,
+            457.2329406738281,
+            588.2345581054688,
+            593.8350830078125
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.303,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I8",
+          "bbox": [
+            591.9315185546875,
+            451.514892578125,
+            674.1764526367188,
+            598.3134765625
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.303,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I9",
+          "bbox": [
+            679.4281005859375,
+            452.3948059082031,
+            762.2872314453125,
+            600.3785400390625
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.301,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I10",
+          "bbox": [
+            768.5608520507812,
+            453.026123046875,
+            856.9976806640625,
+            603.3989868164062
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.311,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I11",
+          "bbox": [
+            862.9390869140625,
+            453.11376953125,
+            956.9443359375,
+            605.7848510742188
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.322,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I12",
+          "bbox": [
+            961.8523559570312,
+            450.9460754394531,
+            1050.65478515625,
+            604.9752807617188
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.333,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I13",
+          "bbox": [
+            1055.19580078125,
+            449.5306396484375,
+            1163.0052490234375,
+            606.3023681640625
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.316,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I14",
+          "bbox": [
+            1169.8228759765625,
+            447.1614074707031,
+            1264.0533447265625,
+            608.173095703125
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.333,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R4_I15",
+          "bbox": [
+            1267.66796875,
+            446.5728759765625,
+            1308.0,
+            606.43359375
+          ],
+          "vlm_seen_as": "lays chips",
+          "vlm_confidence": 0.281,
+          "expected": [
+            "lays chips"
+          ],
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "row_id": 5,
+      "items": [
+        {
+          "bbox_id": "R5_I0",
+          "bbox": [
+            0.03971121087670326,
+            635.8048706054688,
+            23.508544921875,
+            736.0
+          ],
+          "vlm_seen_as": "canned soup",
+          "vlm_confidence": 0.241,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "misplaced"
+        },
+        {
+          "bbox_id": "R5_I1",
+          "bbox": [
+            31.557811737060547,
+            635.2150268554688,
+            111.65254211425781,
+            736.0
+          ],
+          "vlm_seen_as": "doritos",
+          "vlm_confidence": 0.328,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I2",
+          "bbox": [
+            114.88543701171875,
+            638.8361206054688,
+            196.26730346679688,
+            736.0
+          ],
+          "vlm_seen_as": "doritos",
+          "vlm_confidence": 0.328,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I3",
+          "bbox": [
+            200.33529663085938,
+            636.3181762695312,
+            284.00970458984375,
+            736.0
+          ],
+          "vlm_seen_as": "doritos",
+          "vlm_confidence": 0.337,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I4",
+          "bbox": [
+            290.63128662109375,
+            638.7531127929688,
+            349.51324462890625,
+            736.0
+          ],
+          "vlm_seen_as": "doritos",
+          "vlm_confidence": 0.314,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I5",
+          "bbox": [
+            352.389892578125,
+            640.0736083984375,
+            425.20574951171875,
+            736.0
+          ],
+          "vlm_seen_as": "doritos",
+          "vlm_confidence": 0.334,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I6",
+          "bbox": [
+            431.57989501953125,
+            639.7894287109375,
+            509.8221130371094,
+            736.0
+          ],
+          "vlm_seen_as": "cheetos",
+          "vlm_confidence": 0.351,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I7",
+          "bbox": [
+            514.9312133789062,
+            643.0936279296875,
+            588.4419555664062,
+            736.0
+          ],
+          "vlm_seen_as": "cheetos",
+          "vlm_confidence": 0.357,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I8",
+          "bbox": [
+            593.4346923828125,
+            639.8225708007812,
+            669.10009765625,
+            736.0
+          ],
+          "vlm_seen_as": "cheetos",
+          "vlm_confidence": 0.34,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I9",
+          "bbox": [
+            675.9827270507812,
+            632.9982299804688,
+            762.8599243164062,
+            736.0
+          ],
+          "vlm_seen_as": "pretzels",
+          "vlm_confidence": 0.306,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I10",
+          "bbox": [
+            769.6923217773438,
+            633.3809204101562,
+            860.802001953125,
+            736.0
+          ],
+          "vlm_seen_as": "pretzels",
+          "vlm_confidence": 0.336,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I11",
+          "bbox": [
+            870.9883422851562,
+            634.90087890625,
+            961.0245971679688,
+            735.9724731445312
+          ],
+          "vlm_seen_as": "pretzels",
+          "vlm_confidence": 0.33,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I12",
+          "bbox": [
+            964.2998657226562,
+            634.7796630859375,
+            1024.8941650390625,
+            735.8560180664062
+          ],
+          "vlm_seen_as": "pretzels",
+          "vlm_confidence": 0.306,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I13",
+          "bbox": [
+            1057.742431640625,
+            634.7078857421875,
+            1145.638427734375,
+            736.0
+          ],
+          "vlm_seen_as": "popcorn",
+          "vlm_confidence": 0.311,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I14",
+          "bbox": [
+            1149.4671630859375,
+            636.2542724609375,
+            1237.44384765625,
+            735.6041259765625
+          ],
+          "vlm_seen_as": "popcorn",
+          "vlm_confidence": 0.315,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        },
+        {
+          "bbox_id": "R5_I15",
+          "bbox": [
+            1242.3743896484375,
+            638.6926879882812,
+            1308.0,
+            736.0
+          ],
+          "vlm_seen_as": "popcorn",
+          "vlm_confidence": 0.309,
+          "expected": [
+            "doritos",
+            "cheetos",
+            "pretzels",
+            "popcorn"
+          ],
+          "status": "correct"
+        }
+      ]
+    }
+  ],
+  "wrongly_placed_count": 15,
+  "correct_count": 76
+}

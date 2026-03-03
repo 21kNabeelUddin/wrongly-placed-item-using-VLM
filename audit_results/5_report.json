@@ -13,6 +13,17 @@
       "reason": "Low similarity to row centroid"
     },
     {
+      "bbox_id": "BBOX_R2_1",
+      "bbox": [
+        702.3865966796875,
+        128.26947021484375,
+        796.9780883789062,
+        364.6506652832031
+      ],
+      "similarity": 0.771,
+      "reason": "Low similarity to row centroid"
+    },
+    {
       "bbox_id": "BBOX_R3_3",
       "bbox": [
         120.1885757446289,
@@ -104,16 +115,6 @@
         364.26348876953125
       ],
       "similarity": 0.989
-    },
-    {
-      "bbox_id": "BBOX_R2_1",
-      "bbox": [
-        702.3865966796875,
-        128.26947021484375,
-        796.9780883789062,
-        364.6506652832031
-      ],
-      "similarity": 0.771
     },
     {
       "bbox_id": "BBOX_R2_2",
@@ -498,7 +499,7 @@
   ],
   "summary": {
     "rows_detected": 5,
-    "wrongly_placed_count": 2,
-    "correct_count": 47
+    "wrongly_placed_count": 3,
+    "correct_count": 46
   }
 }
