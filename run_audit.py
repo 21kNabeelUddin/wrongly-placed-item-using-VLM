@@ -148,6 +148,8 @@ class PlanogramAuditor:
         image = Image.open(image_path).convert("RGB")
         img_w, _ = image.size
         report = {"rows": [], "wrongly_placed_count": 0, "correct_count": 0}
+        # Flatten for global collision check
+        all_detections = [item for row in detections_by_row for item in row]
         
         for row_idx, row in enumerate(detections_by_row, start=1):
             row_key = f"row_{row_idx}"
@@ -198,31 +200,50 @@ class PlanogramAuditor:
                         s_x0 = x0 + (s * sw) + 3
                         s_x1 = x0 + ((s + 1) * sw) - 3
                         if s_x1 > s_x0:
-                            empty_spaces.append({
-                                "bbox": [s_x0, y1, s_x1, y2],
-                                "gap_width": round(sw, 2),
-                                "type": f"{gtype}_{s}"
-                            })
+                            # Use a slightly larger Y range for the gap box to ensure it stands out
+                            # and encompasses the shelf area
+                            gap_bbox = [s_x0, y1, s_x1, y2]
+                            
+                            is_occupied = False
+                            for det in all_detections: 
+                                dbox = det["bbox"]
+                                ix0 = max(s_x0, dbox[0])
+                                iy0 = max(y1, dbox[1])
+                                ix1 = min(s_x1, dbox[2])
+                                iy1 = min(y2, dbox[3])
+                                
+                                if ix1 > ix0 and iy1 > iy0:
+                                    inter_area = (ix1 - ix0) * (iy1 - iy0)
+                                    # Use a smaller threshold (20%) to be more lenient 
+                                    # and catch gaps that might slightly overlap with items
+                                    if inter_area / ((s_x1 - s_x0) * (y2 - y1)) > 0.2:
+                                        is_occupied = True
+                                        break
+                            
+                            if not is_occupied:
+                                empty_spaces.append({
+                                    "bbox": gap_bbox,
+                                    "gap_width": round(sw, 2),
+                                    "type": f"{gtype}_{s}"
+                                })
 
                 # 1. Check Left Edge
-                if row[0]["bbox"][0] < img_w * 0.4:
-                    add_gap_slots(0, row[0]["bbox"][0], row[0]["bbox"][1], row[0]["bbox"][3], "edge_left")
+                add_gap_slots(0, row[0]["bbox"][0], row[0]["bbox"][1], row[0]["bbox"][3], "edge_left")
                 
-                # 2. Check Between Items (Internal)
-                # Group items by horizontal overlap to handle "stacked" items in one row
-                # We iterate and find gaps between the end of one set of items and start of next
+                # 2. Check Between Items
                 sorted_row = sorted(row, key=lambda x: x["bbox"][0])
                 current_max_x = sorted_row[0]["bbox"][2]
-                
                 for i in range(1, len(sorted_row)):
                     next_min_x = sorted_row[i]["bbox"][0]
                     if next_min_x > current_max_x + threshold:
-                        add_gap_slots(current_max_x, next_min_x, sorted_row[i]["bbox"][1], sorted_row[i]["bbox"][3], "internal")
+                        # Use the combined Y-range of the adjacent items for the gap
+                        y1_gap = min(sorted_row[i-1]["bbox"][1], sorted_row[i]["bbox"][1])
+                        y2_gap = max(sorted_row[i-1]["bbox"][3], sorted_row[i]["bbox"][3])
+                        add_gap_slots(current_max_x, next_min_x, y1_gap, y2_gap, "internal")
                     current_max_x = max(current_max_x, sorted_row[i]["bbox"][2])
                 
                 # 3. Check Right Edge
-                if row[-1]["bbox"][2] > img_w * 0.6:
-                    add_gap_slots(current_max_x, img_w, sorted_row[-1]["bbox"][1], sorted_row[-1]["bbox"][3], "edge_right")
+                add_gap_slots(current_max_x, img_w, sorted_row[-1]["bbox"][1], sorted_row[-1]["bbox"][3], "edge_right")
             
             report["rows"].append({
                 "row_id": row_idx, 
