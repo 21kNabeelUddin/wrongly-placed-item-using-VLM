@@ -18,36 +18,65 @@
             "popcorn"
         ]
     },
-    "testing.PNG": {
+    "testing.png": {
         "row_1": [
             "soda bottle",
             "soda can"
         ],
         "row_2": [
-            "soda bottle",
-            "soda can"
+            "cereal box"
         ],
         "row_3": [
-            "cereal box",
-            "lays milk"
-        ],
-        "row_4": [
             "lays chips"
         ],
-        "row_5": [
+        "row_4": [
             "doritos",
             "cheetos",
             "pretzels",
             "popcorn"
         ]
     },
-    "1.JPG": {
+    "final.png": {
         "row_1": [
-            "soda bottle",
-            "soda can"
+            "pepsi bottle"
         ],
         "row_2": [
-            "soda can"
+            "cereal"
+        ],
+        "row_3": [
+            "lays chips"
+        ],
+        "row_4": [
+            "milk bottles"
+        ],
+        "row_5": [
+            "ramen noodles"
+        ]
+    },
+    "final2.png": {
+        "row_1": [
+            "pepsi bottle"
+        ],
+        "row_2": [
+            "cereal"
+        ],
+        "row_3": [
+            "lays chips"
+        ],
+        "row_4": [
+            "milk bottles"
+        ],
+        "row_5": [
+            "ramen noodles"
+        ]
+    },
+    "1.JPG": {
+        "row_1": [
+            "pepsi bottle",
+            "pepsi can"
+        ],
+        "row_2": [
+            "pepsi can"
         ],
         "row_3": [
             "lays milk"

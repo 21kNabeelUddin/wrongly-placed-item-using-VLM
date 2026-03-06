@@ -7,6 +7,8 @@ import numpy as np
 from ultralytics import YOLO
 import clip
 from sklearn.cluster import DBSCAN
+import cv2
+os.environ["ULTRALYTICS_OFFLINE"] = "True"
 
 # --------------------------- Detector ---------------------------
 class ObjectDetector:
@@ -83,7 +85,7 @@ class StepDebugger:
         img.save(os.path.join(self.output_dir, f"{prefix}step2_clustering.jpg"))
 
 # --------------------------- Row clustering ---------------------------
-def cluster_rows(detections, eps: float = 100.0, min_samples: int = 1):
+def cluster_rows(detections, eps: float = 40.0, min_samples: int = 1):
     if not detections:
         return []
     centers_y = np.array([(d["bbox"][1] + d["bbox"][3]) / 2.0 for d in detections]).reshape(-1, 1)
@@ -94,43 +96,98 @@ def cluster_rows(detections, eps: float = 100.0, min_samples: int = 1):
     for det, label in zip(detections, labels):
         rows_dict.setdefault(label, []).append(det)
     
-    # Sort rows by their average Y coordinate (top to bottom)
     sorted_labels = sorted(rows_dict.keys(), key=lambda l: np.mean([(d["bbox"][1] + d["bbox"][3])/2 for d in rows_dict[l]]))
     
     final_rows = []
     for i, label in enumerate(sorted_labels, start=1):
         row = rows_dict[label]
-        for det in row:
-            det["row_id"] = i
-        row.sort(key=lambda d: d["bbox"][0]) # Sort left-to-right
+        row.sort(key=lambda d: d["bbox"][0]) 
         final_rows.append(row)
     return final_rows
+# --------------------------- Local Condition Checker ---------------------------
+class ConditionChecker:
+    def __init__(self, clip_embedder: EmbeddingExtractor):
+        self.embedder = clip_embedder
+        # Load a generic OBB model for orientation
+        print("Loading YOLOv8n-OBB model...")
+        model_path = os.path.join(os.getcwd(), "yolov8n-obb.pt")
+        self.obb_model = YOLO(model_path, task='obb')
+        print("OBB model loaded.")
+        
+        # Condition Prompts for Zero-Shot Classification
+        self.condition_queries = {
+            "upside down": ["upside down label", "inverted product packaging", "bottom of product facing up"],
+            "damaged": ["a crushed package", "dented box", "crumpled snack bag", "damaged packaging"],
+            "normal": ["an upright product", "straight standing product", "correctly oriented product", "perfectly aligned upright item"]
+        }
+        
+        print("Pre-computing condition embeddings...")
+        self.condition_anchors = {}
+        for cond, prompts in self.condition_queries.items():
+            self.condition_anchors[cond] = self.embedder.embed_text_queries(prompts)
+
+    def check_condition(self, pil_image: Image.Image, bbox: list):
+        """
+        Detects product status using Aspect Ratio, YOLO OBB (Orientation), and CLIP (Semantic).
+        """
+        w = bbox[2] - bbox[0]
+        h = bbox[3] - bbox[1]
+
+        # 1. Height / Width Aspect Ratio for FALLEN
+        if h / max(w, 1) < 0.6:
+            return "fallen", "HIGH"
+
+        # 2. YOLO OBB for Rotation/Tilted (Temporarily disabled due to load issues)
+        # if hasattr(self, 'obb_model'):
+        #     results = self.obb_model(pil_image, verbose=False)
+        #     if len(results) > 0 and results[0].obb is not None:
+        #         for obb in results[0].obb:
+        #             angle_rad = float(obb.angle.cpu().numpy())
+        #             angle_deg = np.degrees(angle_rad)
+        #             if abs(angle_deg) > 15 and abs(angle_deg - 90) > 15:
+        #                 return "tilted", "HIGH"
+
+        # 3. Local CLIP (fallback for damaged / upside down)
+        crop_emb = self.embedder.embed_image(pil_image)
+        scores = {cond: float(np.dot(crop_emb, anchor)) for cond, anchor in self.condition_anchors.items()}
+        
+        normal_score = scores.get("normal", 0)
+        top_cond = max(scores, key=scores.get)
+        top_score = scores[top_cond]
+        
+        ANOMALY_THRESHOLD = 0.25 
+        MARGIN = 0.04
+        
+        if top_cond == "normal":
+            return "normal", "HIGH"
+        
+        if top_cond in ["upside down", "damaged"] and top_score > (normal_score + MARGIN) and top_score > ANOMALY_THRESHOLD:
+            return top_cond, "MEDIUM"
+        
+        return "normal", "LOW"
 
 # --------------------------- Audit engine ---------------------------
 class PlanogramAuditor:
     def __init__(self, planogram_path: str):
         self.embedder = EmbeddingExtractor()
+        self.condition_checker = ConditionChecker(self.embedder)
         with open(planogram_path, "r") as f:
             self.full_planogram = json.load(f)
         
-        # Classification Bank
         self.category_prompts = {
-            "milk": ["a white carton of milk", "milk packaging", "rectangular dairy box"],
-            "cereal box": ["a box of cereal", "breakfast cereal packaging", "Frosty Flakes cereal box"],
-            "orange juice": ["a plastic bottle of orange juice", "orange juice beverage bottle", "yellow cap juice bottle"],
-            "canned soup": ["a tin can of soup", "metal canned soup", "red and white soup can"],
-            "soda bottle": ["a bottle of pepsi", "dark cola bottle", "dark soda beverage", "plastic pepsi zero bottle"],
-            "soda can": ["a small aluminum soda can", "metallic pepsi zero can", "cylindrical drink can", "pepsi soft drink can"],
-            "lays milk": ["a rectangular cardboard milk carton", "white and blue milk box with lays logo", "carton of dairy milk", "boxed milk packaging", "square carton with a spout"],
-            "lays chips": ["a crumply yellow plastic bag of potato chips", "foil snack bag of lays chips", "puffy yellow bag of chips", "lays potato chips yellow bag"],
-            "doritos": ["a bag of doritos", "nacho cheese doritos bag", "triangular corn chips pack"],
-            "cheetos": ["a bag of cheetos", "crunchy cheetos snack bag", "orange flaming hot cheetos bag"],
-            "pretzels": ["a bag of pretzels", "snyder's pretzel bag", "salted pretzel snack"],
-            "popcorn": ["a bag of popcorn", "ready to eat popcorn bag"],
-            "shampoo": ["a bottle of shampoo", "hair care product bottle", "toiletries packaging"],
-            "trash bags": ["a box of hefty trash bags", "garbage bags storage box", "orange blue trash bag box"],
-            "chocolate box": ["a box of snickers", "candy bar display box", "chocolate sweets box"],
-            "fabuloso": ["a bottle of fabuloso cleaner", "purple cleaning liquid bottle", "detergent bottle"]
+            "milk bottles": ["a white plastic bottle of milk", "milk jug", "dairy bottle"],
+            "cereal": ["a cardboard cereal box", "breakfast cereal packaging", "rectangular cereal brand box"],
+            "lays chips": ["a yellow or green bag of potato chips", "lays potato chips bag", "classic potato chips"],
+            "pepsi bottle": ["a blue plastic bottle of pepsi cola", "pepsi bottle", "blue label soda"],
+            "ramen noodles": ["a rectangular pack of instant ramen noodles", "cup noodles", "dried noodle block"],
+            "soda bottle": ["plastic soda bottle with cap", "carbonated drink bottle", "clear beverage bottle"],
+            "soda can": ["aluminum soda can", "tin of soda", "coke can", "pepsi can"],
+            "cereal box": ["cereal packaging box", "tall cardboard food box"],
+            "doritos": ["a purple or red bag of doritos", "triangular tortilla chips", "nacho cheese chips"],
+            "cheetos": ["a bright orange bag of cheetos", "cheesy crunchy snacks", "orange puffed snacks"],
+            "pretzels": ["a bag of hard pretzels", "brown twisted salty snacks", "pretzels packaging"],
+            "popcorn": ["a bag of white popcorn", "popped corn snacks", "popcorn kernel bag"],
+            "lays milk": ["a white bag of lays chips", "milk flavored potato chips", "white lays packaging"]
         }
         
         print("Pre-computing category embeddings...")
@@ -140,141 +197,178 @@ class PlanogramAuditor:
 
     def audit(self, image_path: str, detections_by_row, debug_dir="debug_crops"):
         img_filename = Path(image_path).name
-        image_planogram = self.full_planogram.get(img_filename, {})
+        # Case-insensitive lookup for planogram
+        image_planogram = {}
+        for k, v in self.full_planogram.items():
+            if k.lower() == img_filename.lower():
+                image_planogram = v
+                print(f"DEBUG: Found planogram for {img_filename} (Key: {k})")
+                break
+        
         if not image_planogram:
-            image_planogram = self.full_planogram
-
+            print(f"DEBUG: WARNING: No planogram found for {img_filename}! Audit will flag everything as Incorrect.")
         os.makedirs(debug_dir, exist_ok=True)
         image = Image.open(image_path).convert("RGB")
         img_w, _ = image.size
-        report = {"rows": [], "wrongly_placed_count": 0, "correct_count": 0}
-        # Flatten for global collision check
-        all_detections = [item for row in detections_by_row for item in row]
         
+        report = {
+            "wrong_placed": [],
+            "incorrect": [],
+            "empty_spaces": [],
+            "summary": {
+                "total_products_analyzed": 0,
+                "wrong_placed_count": 0,
+                "incorrect_count": 0,
+                "empty_space_count": 0
+            }
+        }
+        
+        all_detections = [item for row in detections_by_row for item in row]
+        report["summary"]["total_products_analyzed"] = len(all_detections)
+        
+        # We also want to keep a local mapping of ID to bbox for drawing
+        id_to_bbox = {}
+
         for row_idx, row in enumerate(detections_by_row, start=1):
             row_key = f"row_{row_idx}"
             allowed = image_planogram.get(row_key, [])
-            row_results = []
             
             for i, det in enumerate(row):
                 bbox = det["bbox"]
+                bbox_id = f"R{row_idx}_I{i}"
+                id_to_bbox[bbox_id] = bbox
                 crop = image.crop(bbox)
+                
+                # Pass 1: Classification
                 emb = self.embedder.embed_image(crop)
                 scores = {cat: float(np.dot(emb, anchor)) for cat, anchor in self.category_anchors.items()}
                 top_cat = max(scores, key=scores.get)
-                top_score = scores[top_cat]
-                is_correct = any(allowed_cat in top_cat or top_cat in allowed_cat for allowed_cat in allowed)
-                status = "correct" if is_correct else "misplaced"
-                entry = {
-                    "bbox_id": f"R{row_idx}_I{i}",
-                    "bbox": bbox,
-                    "vlm_seen_as": top_cat,
-                    "vlm_confidence": round(top_score, 3),
-                    "expected": allowed,
-                    "status": status
-                }
-                crop_filename = f"{img_filename}_{entry['bbox_id']}_{status}_{top_cat}.jpg"
+                
+                # Improved matching: Word-based overlap and semantic clusters
+                top_cat_simple = top_cat.lower().replace("_", " ")
+                top_words = set(top_cat_simple.split())
+                
+                is_incorrect = True
+                match_reason = "No match"
+                for allowed_cat in allowed:
+                    allowed_simple = allowed_cat.lower().replace("_", " ")
+                    allowed_words = set(allowed_simple.split())
+                    
+                    # 1. Direct string match or inclusion
+                    if allowed_simple in top_cat_simple or top_cat_simple in allowed_simple:
+                        is_incorrect = False; match_reason = "String Inclusion"; break
+                    
+                    # 2. Word overlap (at least one significant word)
+                    # Broaden excluded words to focus on brands
+                    excluded = {"a", "the", "of", "and", "bottle", "can", "chips", "box", "bag", "pack", "bottles", "cans", "packaging", "packet"}
+                    significant_words = allowed_words - excluded
+                    if not significant_words: significant_words = allowed_words # fallback
+                    
+                    if any(w in top_words for w in significant_words):
+                        is_incorrect = False; match_reason = "Word Overlap"; break
+                        
+                    # 3. Special semantic mapping
+                    if "pepsi" in top_cat_simple and "soda" in allowed_simple:
+                        is_incorrect = False; match_reason = "Pepsi/Soda Mapping"; break
+                    if "noodle" in top_cat_simple and "ramen" in allowed_simple:
+                        is_incorrect = False; match_reason = "Noodle/Ramen Mapping"; break
+                    if "chip" in top_cat_simple and any(snack in allowed_simple for snack in ["doritos", "cheetos", "pretzels", "popcorn", "lays"]):
+                        is_incorrect = False; match_reason = "Snack/Chip Mapping"; break
+
+                # Log every match decision for debugging
+                with open("audit_match_debug.log", "a") as logf:
+                    logf.write(f"IMG={img_filename} ROW={row_key} TOP={top_cat} ALLOWED={allowed} STATUS={'OK' if not is_incorrect else 'FAIL'} REASON={match_reason}\n")
+                
+                if is_incorrect:
+                    print(f"DEBUG Match Fail: Top={top_cat_simple}, Allowed={allowed}")
+                else:
+                    print(f"DEBUG Match Success: Top={top_cat_simple}, Allowed={allowed}")
+                
+                # Pass 2: Condition (Local CLIP + Geometry)
+                status, confidence = self.condition_checker.check_condition(crop, bbox)
+                
+                if is_incorrect:
+                    report["incorrect"].append({
+                        "bbox_id": bbox_id,
+                        "bbox": bbox, # Include for easier drawing
+                        "reason": f"Expected {allowed}, found {top_cat}",
+                        "confidence": "HIGH"
+                    })
+                    report["summary"]["incorrect_count"] += 1
+                
+                if status != "normal":
+                    report["wrong_placed"].append({
+                        "bbox_id": bbox_id,
+                        "bbox": bbox, # Include for easier drawing
+                        "reason": status,
+                        "confidence": confidence
+                    })
+                    report["summary"]["wrong_placed_count"] += 1
+                
+                # Save crop for debugging
+                crop_filename = f"{img_filename}_{bbox_id}_{top_cat}_{status}.jpg"
                 crop.save(os.path.join(debug_dir, crop_filename))
-                row_results.append(entry)
-                if status == "correct": report["correct_count"] += 1
-                else: report["wrongly_placed_count"] += 1
             
-            # --- Better Gap Detection (Slot Splitting) ---
-            empty_spaces = []
+            # --- Gap Detection ---
             if len(row) > 0:
                 widths = [d["bbox"][2] - d["bbox"][0] for d in row]
                 med_width = np.median(widths)
-                # Lower threshold for internal gaps to 30% of product width
-                threshold = med_width * 0.3 
+                threshold = med_width * 0.3
                 
-                img_w, _ = image.size
-                
-                def add_gap_slots(x0, x1, y1, y2, gtype):
+                def add_gap_slots(x0, x1, y1, y2):
                     dist = x1 - x0
-                    if dist <= threshold: return
-                    if dist < 25: return # Skip very tiny gaps (noise)
-                    
+                    if dist <= threshold or dist < 25: return
                     num = max(1, int(round(dist / med_width)))
                     sw = dist / num
                     for s in range(num):
-                        s_x0 = x0 + (s * sw) + 3
-                        s_x1 = x0 + ((s + 1) * sw) - 3
-                        if s_x1 > s_x0:
-                            # Use a slightly larger Y range for the gap box to ensure it stands out
-                            # and encompasses the shelf area
-                            gap_bbox = [s_x0, y1, s_x1, y2]
-                            
-                            is_occupied = False
-                            for det in all_detections: 
-                                dbox = det["bbox"]
-                                ix0 = max(s_x0, dbox[0])
-                                iy0 = max(y1, dbox[1])
-                                ix1 = min(s_x1, dbox[2])
-                                iy1 = min(y2, dbox[3])
-                                
-                                if ix1 > ix0 and iy1 > iy0:
-                                    inter_area = (ix1 - ix0) * (iy1 - iy0)
-                                    # Use a smaller threshold (20%) to be more lenient 
-                                    # and catch gaps that might slightly overlap with items
-                                    if inter_area / ((s_x1 - s_x0) * (y2 - y1)) > 0.2:
-                                        is_occupied = True
-                                        break
-                            
-                            if not is_occupied:
-                                empty_spaces.append({
-                                    "bbox": gap_bbox,
-                                    "gap_width": round(sw, 2),
-                                    "type": f"{gtype}_{s}"
-                                })
+                        s_x0, s_x1 = x0 + (s * sw) + 3, x0 + ((s + 1) * sw) - 3
+                        if s_x1 <= s_x0: continue
+                        gap_bbox = [s_x0, y1, s_x1, y2]
+                        
+                        is_occupied = False
+                        for d in all_detections:
+                            db = d["bbox"]
+                            ix0, iy0, ix1, iy1 = max(s_x0, db[0]), max(y1, db[1]), min(s_x1, db[2]), min(y2, db[3])
+                            if ix1 > ix0 and iy1 > iy0:
+                                inter = (ix1 - ix0) * (iy1 - iy0)
+                                if inter / ((s_x1 - s_x0) * (y2 - y1)) > 0.2:
+                                    is_occupied = True; break
+                        if not is_occupied:
+                            report["empty_spaces"].append({
+                                "bbox": gap_bbox,
+                                "reason": "gap detected between products",
+                                "confidence": "HIGH"
+                            })
+                            report["summary"]["empty_space_count"] += 1
 
-                # 1. Check Left Edge
-                add_gap_slots(0, row[0]["bbox"][0], row[0]["bbox"][1], row[0]["bbox"][3], "edge_left")
+                add_gap_slots(0, row[0]["bbox"][0], row[0]["bbox"][1], row[0]["bbox"][3])
+                for j in range(len(row)-1):
+                    y1_g = min(row[j]["bbox"][1], row[j+1]["bbox"][1])
+                    y2_g = max(row[j]["bbox"][3], row[j+1]["bbox"][3])
+                    add_gap_slots(row[j]["bbox"][2], row[j+1]["bbox"][0], y1_g, y2_g)
+                add_gap_slots(row[-1]["bbox"][2], img_w, row[-1]["bbox"][1], row[-1]["bbox"][3])
                 
-                # 2. Check Between Items
-                sorted_row = sorted(row, key=lambda x: x["bbox"][0])
-                current_max_x = sorted_row[0]["bbox"][2]
-                for i in range(1, len(sorted_row)):
-                    next_min_x = sorted_row[i]["bbox"][0]
-                    if next_min_x > current_max_x + threshold:
-                        # Use the combined Y-range of the adjacent items for the gap
-                        y1_gap = min(sorted_row[i-1]["bbox"][1], sorted_row[i]["bbox"][1])
-                        y2_gap = max(sorted_row[i-1]["bbox"][3], sorted_row[i]["bbox"][3])
-                        add_gap_slots(current_max_x, next_min_x, y1_gap, y2_gap, "internal")
-                    current_max_x = max(current_max_x, sorted_row[i]["bbox"][2])
-                
-                # 3. Check Right Edge
-                add_gap_slots(current_max_x, img_w, sorted_row[-1]["bbox"][1], sorted_row[-1]["bbox"][3], "edge_right")
-            
-            report["rows"].append({
-                "row_id": row_idx, 
-                "items": row_results, 
-                "empty_spaces": empty_spaces
-            })
         return report
 
 def draw_final(image_path: str, report: dict, out_path: str):
     img = Image.open(image_path).convert("RGB")
     draw = ImageDraw.Draw(img)
-    try: font = ImageFont.truetype("arial.ttf", 22)
-    except: font = ImageFont.load_default()
 
-    for row in report["rows"]:
-        for item in row["items"]:
-            # Increased visibility for misplaced items
-            color = "green" if item["status"] == "correct" else "red"
-            thickness = 6 if item["status"] == "misplaced" else 4
-            draw.rectangle(item["bbox"], outline=color, width=thickness)
-            if item["status"] == "misplaced":
-                label = f"VLM: {item['vlm_seen_as']}"
-                draw.text((item["bbox"][0], item["bbox"][1]-25), label, fill="red", font=font)
-        
-        for gap in row.get("empty_spaces", []):
-            bbox = gap["bbox"]
-            draw.rectangle(bbox, outline="yellow", width=4)
-            draw.text((bbox[0], bbox[1] + 5), "EMPTY", fill="yellow", font=font)
+    # Draw Empty Spaces (Yellow)
+    for gap in report["empty_spaces"]:
+        draw.rectangle(gap["bbox"], outline="yellow", width=6)
+    
+    # Draw Incorrect Items (Red)
+    for item in report["incorrect"]:
+        draw.rectangle(item["bbox"], outline="red", width=8)
+            
+    # Draw Wrongly Placed (Orange)
+    for item in report["wrong_placed"]:
+        draw.rectangle(item["bbox"], outline="orange", width=6)
+
     img.save(out_path)
 
-def run_audit(img_file="input/empty_space.png", audit_dir="audit_results_v2"):
+def run_audit(img_file="input/final.png", audit_dir="audit_results_v3"):
     os.makedirs(audit_dir, exist_ok=True)
     detector = ObjectDetector()
     auditor = PlanogramAuditor("planogram.json")
@@ -286,15 +380,19 @@ def run_audit(img_file="input/empty_space.png", audit_dir="audit_results_v2"):
     debugger.save_step1_detections(img_file, detections, prefix=prefix)
     rows = cluster_rows(detections)
     debugger.save_step2_clustering(img_file, rows, prefix=prefix)
+    
+    # Run the audit
     report = auditor.audit(img_file, rows)
     
-    json_path = os.path.join(audit_dir, f"{img_path.stem}_report_v2.json")
+    json_path = os.path.join(audit_dir, f"{img_path.stem}_report_v3.json")
     with open(json_path, "w") as f:
         json.dump(report, f, indent=2)
     
-    annotated_path = os.path.join(audit_dir, f"{img_path.stem}_annotated_v2.jpg")
+    annotated_path = os.path.join(audit_dir, f"{img_path.stem}_annotated_v3.jpg")
     draw_final(img_file, report, annotated_path)
-    print(f"Audit Complete: Correct={report['correct_count']}, Anomalies={report['wrongly_placed_count']}")
+    print(f"Audit Complete [{img_path.name}]: Wrong Placed={report['summary']['wrong_placed_count']}, Incorrect={report['summary']['incorrect_count']}, Empty={report['summary']['empty_space_count']}")
 
 if __name__ == "__main__":
-    run_audit("input/empty_space.png")
+    # Test on both final and final2
+    run_audit("input/final.png")
+    run_audit("input/final2.png")
